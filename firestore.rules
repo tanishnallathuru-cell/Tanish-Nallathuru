@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User profile rules
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.uid == request.auth.uid 
+          && data.email is string 
+          && data.email.size() > 0
+          && data.subscriptionStatus in ['free', 'pro']
+          && data.trialStartDate is string;
+      }
+
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) 
+        && isValidUser(request.resource.data)
+        && request.resource.data.trialStartDate == resource.data.trialStartDate
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL', 'goals', 'subscriptionStatus', 'updatedAt']);
+    }
+
+    // Sub-collections: Steps, Food, Sleep
+    match /users/{userId}/steps/{logId} {
+      function isValidStep(data) {
+        return data.userId == request.auth.uid 
+          && data.count is number && data.count >= 0
+          && data.date is string;
+      }
+      allow list, get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidStep(request.resource.data);
+      allow update: if isOwner(userId) && isValidStep(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'distanceKm', 'caloriesBurned', 'updatedAt']);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/food/{logId} {
+      function isValidFood(data) {
+        return data.userId == request.auth.uid 
+          && data.date is string;
+      }
+      allow list, get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidFood(request.resource.data);
+      allow update: if isOwner(userId) && isValidFood(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/sleep/{logId} {
+      function isValidSleep(data) {
+        return data.userId == request.auth.uid 
+          && data.date is string;
+      }
+      allow list, get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidSleep(request.resource.data);
+      allow update: if isOwner(userId) && isValidSleep(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Vitality Health",
+  "description": "A comprehensive wellness platform for tracking steps, nutrition, and sleep with AI-powered personalized insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and health goals",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "goals": {
+          "type": "object",
+          "properties": {
+            "steps": { "type": "number" },
+            "calories": { "type": "number" },
+            "sleepHours": { "type": "number" },
+            "water": { "type": "number" }
+          }
+        },
+        "subscriptionStatus": { "type": "string", "enum": ["free", "pro"] },
+        "trialStartDate": { "type": "string", "format": "date-time" },
+        "points": { "type": "number" },
+        "isAdmin": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "StepLog": {
+      "title": "Step Log",
+      "description": "Daily activity tracking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "count": { "type": "number" },
+        "distanceKm": { "type": "number" },
+        "caloriesBurned": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "count"]
+    },
+    "FoodLog": {
+      "title": "Food Log",
+      "description": "Daily food and nutrition tracking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "mealType": { "enum": ["breakfast", "lunch", "dinner", "snack"] },
+        "foodItems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "calories": { "type": "number" },
+              "protein": { "type": "number" },
+              "carbs": { "type": "number" },
+              "fat": { "type": "number" }
+            }
+          }
+        },
+        "waterIntakeMl": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date"]
+    },
+    "SleepLog": {
+      "title": "Sleep Log",
+      "description": "Daily sleep tracking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "durationMinutes": { "type": "number" },
+        "quality": { "type": "number", "description": "1-10 scale" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "startTime", "endTime"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "users/{userId}/steps/{logId}": {
+      "schema": "StepLog",
+      "description": "User activity logs"
+    },
+    "users/{userId}/food/{logId}": {
+      "schema": "FoodLog",
+      "description": "User nutrition logs"
+    },
+    "users/{userId}/sleep/{logId}": {
+      "schema": "SleepLog",
+      "description": "User sleep logs"
+    }
+  }
+}
