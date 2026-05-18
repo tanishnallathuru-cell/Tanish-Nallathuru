@@ -1,0 +1,8 @@
+{
+	"appId": "com.vitalityhealth.app",
+	"appName": "Vitality Health",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	}
+}
